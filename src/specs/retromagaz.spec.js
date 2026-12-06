@@ -53,4 +53,17 @@ describe('RetroMagaz E2E Test Suite', () => {
         await expect(categoryPage.pageHeading).toBeDisplayed();
         await expect(browser).toHaveUrl(expect.stringContaining('nintendo'));
     });
+    it('6. Should open the first product details page from PlayStation category', async () => {
+    await pages('home').header.openCategory('playstation');
+    const categoryUrl = await browser.getUrl();
+
+    await pages('category').openFirstProduct();
+
+    await browser.waitUntil(
+        async () => (await browser.getUrl()) !== categoryUrl,
+        { timeout: 10000, timeoutMsg: 'Product page did not open' }
+    );
+    const productTitle = await pages('category').getHeadingText();
+    await expect(productTitle.length).toBeGreaterThan(0);
+});
 });

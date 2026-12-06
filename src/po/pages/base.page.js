@@ -1,28 +1,24 @@
+const HeaderComponent = require('../components/header.component');
+const FooterComponent = require('../components/footer.component');
+
 class BasePage {
-    get header() {
-        return $('header');
-    }
-
-    get footer() {
-        return $('footer');
-    }
-
-    get searchInput() {
-    return $('header input');
+    constructor(url = '/') {
+        this.url = url;
+        this.header = new HeaderComponent();
+        this.footer = new FooterComponent();
     }
 
     get pageHeading() {
         return $('//h1');
     }
 
-    async open(path = '/') {
-        await browser.url(path);
+    async open() {
+        await browser.url(this.url);
     }
 
-    async searchFor(query) {
-        await this.searchInput.waitForDisplayed();
-        await this.searchInput.setValue(query);
-        await browser.keys('Enter');
+    async getHeadingText() {
+        await this.pageHeading.waitForDisplayed();
+        return this.pageHeading.getText();
     }
 }
 
