@@ -16,7 +16,7 @@ class HeaderComponent extends BaseComponent {
     categoryLink(name) {
         const selectors = {
             playstation: '//a[contains(., "PlayStation") or contains(@href, "playstation")]',
-            nintendo: '*=Nintendo',
+            nintendo: '//a[contains(., "Nintendo") or contains(., "NINTENDO") or contains(@href, "nintendo")]',
             xbox: '//a[contains(., "Xbox") or contains(., "XBOX") or contains(@href, "xbox")]',
         };
         return $(selectors[name.toLowerCase()]);
