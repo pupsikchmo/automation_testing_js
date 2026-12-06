@@ -1,62 +1,55 @@
 const { existsSync, mkdirSync } = require('fs');
 const allure = require('allure-commandline');
+const { existsSync, mkdirSync, rmSync } = require('fs');
 
 exports.config = {
     runner: 'local',
     specs: [
-        './src/specs/**/*.js'
+        './src/features/**/*.feature'
     ],
     exclude: [],
+    
     maxInstances: 2,
-
-    // capabilities: [
-    //     { browserName: 'chrome' },
-    //     { browserName: 'firefox' }
-    // ],
-
     capabilities: [
-    {
-        browserName: 'chrome',
-        'goog:chromeOptions': { args: ['--headless=new', '--window-size=1920,1080'] }
-    },
-    {
-        browserName: 'firefox',
-        'moz:firefoxOptions': { args: ['-headless', '--width=1920', '--height=1080'] }
-    }
+        {
+            browserName: 'chrome',
+            'goog:chromeOptions': { args: ['--headless=new', '--window-size=1920,1080'] }
+        },
+        {
+            browserName: 'firefox',
+            'moz:firefoxOptions': { args: ['-headless', '--width=1920', '--height=1080'] }
+        }
     ],
-
-    strictSelectors: false,
-
     logLevel: 'warn',
+    strictSelectors: false,
     bail: 0,
     baseUrl: 'https://retromagaz.com',
     waitforTimeout: 15000,
     connectionRetryTimeout: 120000,
     connectionRetryCount: 3,
-
-    framework: 'mocha',
-
+    framework: 'cucumber',
     reporters: [
         'spec',
         ['allure', {
             outputDir: 'allure-results',
             disableWebdriverStepsReporting: true,
             disableWebdriverScreenshotsReporting: false,
+            useCucumberStepReporter: true,
         }]
     ],
-
-    mochaOpts: {
-        ui: 'bdd',
-        timeout: 60000
+    cucumberOpts: {
+        require: ['./src/features/step-definitions/**/*.js'],
+        backtrace: false,
+        dryRun: false,
+        failFast: false,
+        timeout: 60000,
     },
-
-    // before: async function () {
-    //     await browser.maximizeWindow();
-    // },
-
-    afterTest: async function (test, context, result) {
-        if (result.error) {
-            const safeTitle = test.title.replace(/[^a-zA-Z0-9_-]/g, '_');
+    onPrepare: function () {
+      rmSync('./allure-results', { recursive: true, force: true });
+    },
+    afterStep: async function (step, scenario, result) {
+        if (!result.passed) {
+            const safeTitle = scenario.name.replace(/[^a-zA-Z0-9_-]/g, '_');
             const browserName = browser.capabilities.browserName || 'browser';
             const filename = `${browserName}_${safeTitle}.png`;
             const dirPath = './artifacts/screenshots/';
@@ -66,10 +59,8 @@ exports.config = {
             }
 
             await browser.saveScreenshot(dirPath + filename);
-            console.log(`Screenshot saved: ${dirPath + filename}`);
         }
     },
-
     onComplete: function () {
         const reportError = new Error('Could not generate Allure report');
         const generation = allure(['generate', 'allure-results', '--clean']);

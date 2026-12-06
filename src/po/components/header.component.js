@@ -13,15 +13,6 @@ class HeaderComponent extends BaseComponent {
         return $('header input');
     }
 
-    categoryLink(name) {
-        const selectors = {
-            playstation: '//a[contains(., "PlayStation") or contains(@href, "playstation")]',
-            nintendo: '//a[contains(., "Nintendo") or contains(., "NINTENDO") or contains(@href, "nintendo")]',
-            xbox: '//a[contains(., "Xbox") or contains(., "XBOX") or contains(@href, "xbox")]',
-        };
-        return $(selectors[name.toLowerCase()]);
-    }
-
     async searchFor(query) {
         await this.searchInput.waitForDisplayed();
         await this.searchInput.setValue(query);
@@ -29,9 +20,20 @@ class HeaderComponent extends BaseComponent {
     }
 
     async openCategory(name) {
-        const link = this.categoryLink(name);
-        await link.waitForClickable();
-        await link.click();
+        const selectors = {
+            playstation: '//a[contains(., "PlayStation") or contains(@href, "playstation")]',
+            nintendo: '//a[contains(., "Nintendo") or contains(., "NINTENDO") or contains(@href, "nintendo")]',
+            xbox: '//a[contains(., "Xbox") or contains(., "XBOX") or contains(@href, "xbox")]',
+        };
+        const links = await $$(selectors[name.toLowerCase()]);
+        for (const link of links) {
+            if (await link.isDisplayed()) {
+                await link.waitForClickable();
+                await link.click();
+                return;
+            }
+        }
+        throw new Error(`No visible category link found for: ${name}`);
     }
 }
 
